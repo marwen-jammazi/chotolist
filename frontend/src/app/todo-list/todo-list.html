@@ -1,0 +1,40 @@
+<header class="head">
+  <div>
+    <h2>My Tasks</h2>
+    <p class="count">{{ service.doneCount() }} of {{ service.total() }} done</p>
+  </div>
+  <button type="button" class="close" (click)="closed.emit()" aria-label="Close">✕</button>
+</header>
+
+<form class="add-row" (ngSubmit)="add()">
+  <input
+    name="newTitle"
+    [(ngModel)]="newTitle"
+    placeholder="Add a task..."
+    autocomplete="off"
+  />
+  <button type="submit" class="add" aria-label="Add task">+</button>
+</form>
+
+@if (service.total() === 0) {
+  <p class="empty">No tasks yet. Add one, or tell the chat what you need to do.</p>
+}
+
+<ul class="list">
+  @for (t of service.todos(); track t.id; let i = $index) {
+    <li [class.done]="t.done" [style.--i]="i" animate.leave="item-out">
+      <input
+        type="checkbox"
+        [checked]="t.done"
+        (change)="service.toggle(t.id)"
+        [attr.aria-label]="'Mark ' + t.title + ' as done'"
+      />
+      <span>{{ t.title }}</span>
+      <button type="button" class="delete" (click)="service.remove(t.id)" aria-label="Delete task">✕</button>
+    </li>
+  }
+</ul>
+
+@if (service.doneCount() > 0) {
+  <button type="button" class="clear" (click)="service.clearDone()">Clear completed</button>
+}

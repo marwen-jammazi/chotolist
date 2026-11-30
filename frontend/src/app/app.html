@@ -1,0 +1,12 @@
+<div class="stage">
+  <app-chat class="window clay" (toggleTodos)="showTodos.set(!showTodos())"></app-chat>
+
+  @if (showTodos()) {
+    <app-todo-list
+      class="side clay"
+      animate.enter="pop-in"
+      animate.leave="pop-out"
+      (closed)="showTodos.set(false)"
+    ></app-todo-list>
+  }
+</div>

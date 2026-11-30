@@ -1,0 +1,46 @@
+:root {
+  --bg: #efe9ff;
+  --surface: #f7f3ff;
+  --bubble-bot: #ffffff;
+  --text: #3b3552;
+  --text-dim: #8f87a8;
+
+  --primary: #8b7cf6;
+  --primary-dark: #6f5fe0;
+  --mint: #7fdcc0;
+  --coral: #ff9a8b;
+
+  --shadow-dark: rgba(120, 100, 180, 0.28);
+  --shadow-light: rgba(255, 255, 255, 0.95);
+
+  --bounce: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: 'Nunito', system-ui, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+/* the clay recipe: 2 outer shadows + 2 inner shadows */
+.clay {
+  background: var(--surface);
+  border-radius: 36px;
+  box-shadow:
+    14px 14px 30px var(--shadow-dark),
+    -10px -10px 24px var(--shadow-light),
+    inset -6px -6px 14px rgba(120, 100, 180, 0.12),
+    inset 6px 6px 14px rgba(255, 255, 255, 0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+input { font-size: 16px; }

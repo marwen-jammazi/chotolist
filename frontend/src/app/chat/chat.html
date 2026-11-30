@@ -1,0 +1,29 @@
+<header class="head">
+  <h1>AI Chat</h1>
+  <button type="button" class="btn round" (click)="toggleTodos.emit()" aria-label="Toggle todo list">✓</button>
+</header>
+
+<div class="messages">
+  @for (m of messages(); track $index) {
+    <div class="bubble" [class.user]="m.role === 'user'">{{ m.content }}</div>
+  }
+  @if (loading()) {
+    <div class="bubble typing">Typing...</div>
+  }
+</div>
+
+<form class="composer" (ngSubmit)="send()">
+  <button type="button" class="btn circle" aria-label="Add">+</button>
+
+  <div class="field">
+    <input
+      name="draft"
+      [(ngModel)]="draft"
+      placeholder="Enter message"
+      autocomplete="off"
+    />
+    <span class="mic">🎙</span>
+  </div>
+
+  <button type="submit" class="btn circle" [disabled]="loading()" aria-label="Send">➤</button>
+</form>
