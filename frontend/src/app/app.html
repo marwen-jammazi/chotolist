@@ -1,12 +1,25 @@
 <div class="stage">
-  <app-chat class="window clay" (toggleTodos)="showTodos.set(!showTodos())"></app-chat>
+  <app-chat
+    class="window clay"
+    (toggleTodos)="toggle('todos')"
+    (toggleFilters)="toggle('filters')"
+  ></app-chat>
 
-  @if (showTodos()) {
+  @if (panel() === 'todos') {
     <app-todo-list
       class="side clay"
       animate.enter="pop-in"
       animate.leave="pop-out"
-      (closed)="showTodos.set(false)"
+      (closed)="panel.set(null)"
     ></app-todo-list>
+  }
+
+  @if (panel() === 'filters') {
+    <app-filter-panel
+      class="side clay"
+      animate.enter="pop-in"
+      animate.leave="pop-out"
+      (closed)="panel.set(null)"
+    ></app-filter-panel>
   }
 </div>

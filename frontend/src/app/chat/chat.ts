@@ -1,8 +1,9 @@
+
 import { Component, ElementRef, inject, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Message } from './message';
-import { extractTasks, fakeReply } from './fake-ai';
-import { TodoService } from '../todo-list/todo.service';
+import { ChatService } from './chat.service';
+import { FilterService } from '../filter-panel/filter.service';
 
 @Component({
   selector: 'app-chat',
@@ -11,39 +12,50 @@ import { TodoService } from '../todo-list/todo.service';
   styleUrl: './chat.scss'
 })
 export class Chat {
-  private todos = inject(TodoService);
+  private chatService = inject(ChatService);
+  private filter = inject(FilterService);
+
   private scroller = viewChild<ElementRef<HTMLElement>>('scroller');
 
   toggleTodos = output<void>();
+  toggleFilters = output<void>();
 
   messages = signal<Message[]>([
     { role: 'assistant', content: 'Hi! Ask me anything, or tell me what you need to do.' }
   ]);
+
   draft = '';
   loading = signal(false);
 
   send() {
-    const text = this.draft.trim();
+    const text = this.filter.clean(this.draft.trim());
     if (!text || this.loading()) return;
+
+    // history = everything BEFORE this new message
+    const history = this.messages();
 
     this.push({ role: 'user', content: text });
     this.draft = '';
     this.loading.set(true);
 
-    // Fake AI delay. We replace this with the real backend later.
-    setTimeout(() => {
-      const tasks = extractTasks(text);
-      tasks.forEach(t => this.todos.add(t));
-
-      this.push({ role: 'assistant', content: fakeReply(text, tasks) });
-      this.loading.set(false);
-    }, 800);
+    this.chatService.send(text, history).subscribe({
+      next: res => {
+        this.push({ role: 'assistant', content: res.reply });
+        this.loading.set(false);
+      },
+      error: () => {
+        this.push({
+          role: 'assistant',
+          content: 'Sorry, something went wrong. Please try again.'
+        });
+        this.loading.set(false);
+      }
+    });
   }
 
   private push(message: Message) {
     this.messages.update(list => [...list, message]);
 
-    // keep the newest message in view
     setTimeout(() => {
       const el = this.scroller()?.nativeElement;
       if (el) el.scrollTop = el.scrollHeight;

@@ -10,11 +10,14 @@ export class TodoService {
   total = computed(() => this.todos().length);
   doneCount = computed(() => this.todos().filter(t => t.done).length);
 
-  add(title: string) {
-    const clean = title.trim();
-    if (!clean) return;
-    this.todos.update(list => [...list, { id: this.nextId++, title: clean, done: false }]);
-  }
+  add(title: string): TodoItem | null {
+  const clean = title.trim();
+  if (!clean) return null;
+
+  const item: TodoItem = { id: this.nextId++, title: clean, done: false };
+  this.todos.update(list => [...list, item]);
+  return item;
+}
 
   toggle(id: number) {
     this.todos.update(list =>

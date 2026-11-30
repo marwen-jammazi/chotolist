@@ -1,0 +1,30 @@
+<header class="head">
+  <div>
+    <h2>Word Filter</h2>
+    <p class="sub">Blocked words become ***</p>
+  </div>
+  <button type="button" class="close" (click)="closed.emit()" aria-label="Close">✕</button>
+</header>
+
+<form class="add-row" (ngSubmit)="add()">
+  <input
+    name="newWord"
+    [(ngModel)]="newWord"
+    placeholder="Block a word..."
+    autocomplete="off"
+  />
+  <button type="submit" class="add" aria-label="Block word">+</button>
+</form>
+
+@if (service.words().length === 0) {
+  <p class="empty">No blocked words yet.</p>
+}
+
+<div class="chips">
+  @for (w of service.words(); track w) {
+    <span class="chip" animate.leave="chip-out">
+      {{ w }}
+      <button type="button" (click)="service.remove(w)" [attr.aria-label]="'Unblock ' + w">✕</button>
+    </span>
+  }
+</div>
