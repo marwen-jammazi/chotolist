@@ -3,7 +3,7 @@
   <button type="button" class="btn round" (click)="toggleTodos.emit()" aria-label="Toggle todo list">✓</button>
 </header>
 
-<div class="messages">
+<div class="messages" #scroller>
   @for (m of messages(); track $index) {
     <div class="bubble" [class.user]="m.role === 'user'">{{ m.content }}</div>
   }
