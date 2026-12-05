@@ -1,10 +1,12 @@
 <header class="head">
   <h1>AI Chat</h1>
   <div class="actions">
+    <button type="button" class="btn round" (click)="clear()" aria-label="Clear chat">🗑</button>
     <button type="button" class="btn round" (click)="toggleFilters.emit()" aria-label="Word filter">🚫</button>
     <button type="button" class="btn round" (click)="toggleTodos.emit()" aria-label="Toggle todo list">✓</button>
   </div>
 </header>
+
 <div class="messages" #scroller>
   @for (m of messages(); track $index) {
     <div class="bubble" [class.user]="m.role === 'user'">{{ m.content }}</div>

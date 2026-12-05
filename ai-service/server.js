@@ -12,7 +12,7 @@ app.use(cors());
 app.use(express.json({ limit: '100kb' }));
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 
 const SYSTEM_PROMPT = `You are a friendly, helpful AI assistant.
 You can talk about any subject: casual chat, questions, advice, coding, jokes.
@@ -75,10 +75,15 @@ function sendError(res, err, label) {
 
   if (err?.status === 429) {
     return res.status(429).json({
-      error: 'The free AI limit was reached. Please wait a minute and try again.'
+      error: 'The free AI limit was reached. Please wait a minute and try again.',
+      detail: err.message
     });
   }
-  res.status(502).json({ error: 'The AI service failed. Please try again.' });
+
+  res.status(502).json({
+    error: 'The AI service failed. Please try again.',
+    detail: err?.message ?? String(err) // remove this line before deploying anywhere public
+  });
 }
 
 app.get('/health', (req, res) => {

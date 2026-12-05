@@ -223,4 +223,6 @@
       inset 3px 3px 6px var(--shadow-dark),
       inset -3px -3px 6px var(--shadow-light);
   }
+  .error { margin: 0 4px 12px; font-weight: 700; color: #d9534f; }
+.due   { flex: none; font-size: 12px; font-weight: 700; color: var(--text-dim); }
 }

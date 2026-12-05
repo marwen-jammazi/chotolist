@@ -16,15 +16,19 @@
   <button type="submit" class="add" aria-label="Block word">+</button>
 </form>
 
-@if (service.words().length === 0) {
+@if (service.error()) {
+  <p class="empty">{{ service.error() }}</p>
+}
+
+@if (service.words().length === 0 && !service.error()) {
   <p class="empty">No blocked words yet.</p>
 }
 
 <div class="chips">
-  @for (w of service.words(); track w) {
+  @for (w of service.words(); track w.id) {
     <span class="chip" animate.leave="chip-out">
-      {{ w }}
-      <button type="button" (click)="service.remove(w)" [attr.aria-label]="'Unblock ' + w">✕</button>
+      {{ w.word }}
+      <button type="button" (click)="service.remove(w.id)" [attr.aria-label]="'Unblock ' + w.word">✕</button>
     </span>
   }
 </div>

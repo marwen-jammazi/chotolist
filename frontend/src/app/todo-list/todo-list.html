@@ -15,6 +15,9 @@
   />
   <button type="submit" class="add" aria-label="Add task">+</button>
 </form>
+@if (service.error()) {
+  <p class="error">{{ service.error() }}</p>
+}
 
 @if (service.total() === 0) {
   <p class="empty">No tasks yet. Add one, or tell the chat what you need to do.</p>
@@ -30,6 +33,9 @@
         [attr.aria-label]="'Mark ' + t.title + ' as done'"
       />
       <span>{{ t.title }}</span>
+      @if (t.dueDate) {
+  <small class="due">{{ t.dueDate }}</small>
+}
       <button type="button" class="delete" (click)="service.remove(t.id)" aria-label="Delete task">✕</button>
     </li>
   }

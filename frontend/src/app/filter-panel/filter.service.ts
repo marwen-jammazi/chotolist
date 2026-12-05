@@ -1,47 +1,48 @@
-import { Injectable, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject, signal } from '@angular/core';
+import { API_URL } from '../config';
 
-const KEY = 'blocked-words';
+export interface FilterWord {
+  id: number;
+  word: string;
+}
 
 @Injectable({ providedIn: 'root' })
 export class FilterService {
-  words = signal<string[]>(this.load());
+  private http = inject(HttpClient);
+  private url = `${API_URL}/filter-words`;
+
+  words = signal<FilterWord[]>([]);
+  error = signal('');
+
+  load() {
+    this.http.get<FilterWord[]>(this.url).subscribe({
+      next: list => {
+        this.words.set(list);
+        this.error.set('');
+      },
+      error: () => this.error.set("Couldn't load the word list.")
+    });
+  }
 
   add(word: string) {
-    const clean = word.trim().toLowerCase();
-    if (!clean || this.words().includes(clean)) return;
-    this.words.update(list => [...list, clean]);
-    this.save();
+    const clean = word.trim();
+    if (!clean) return;
+
+    this.http.post<FilterWord>(this.url, { word: clean }).subscribe({
+      next: created => {
+        this.words.update(list => [...list, created].sort((a, b) => a.word.localeCompare(b.word)));
+        this.error.set('');
+      },
+      error: err =>
+        this.error.set(err.status === 409 ? 'That word is already blocked.' : "Couldn't add the word.")
+    });
   }
 
-  remove(word: string) {
-    this.words.update(list => list.filter(w => w !== word));
-    this.save();
-  }
-
-  /** Replaces blocked words with *** (case-insensitive, whole words only). */
-  clean(text: string): string {
-    let result = text;
-    for (const word of this.words()) {
-      const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      result = result.replace(new RegExp(`\\b${escaped}\\b`, 'gi'), '***');
-    }
-    return result;
-  }
-
-  private load(): string[] {
-    try {
-      const raw = localStorage.getItem(KEY);
-      return raw ? JSON.parse(raw) : [];
-    } catch {
-      return [];
-    }
-  }
-
-  private save() {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(this.words()));
-    } catch {
-      /* storage unavailable, ignore */
-    }
+  remove(id: number) {
+    this.http.delete<void>(`${this.url}/${id}`).subscribe({
+      next: () => this.words.update(list => list.filter(w => w.id !== id)),
+      error: () => this.error.set("Couldn't remove the word.")
+    });
   }
 }

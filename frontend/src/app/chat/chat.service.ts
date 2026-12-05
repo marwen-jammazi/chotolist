@@ -1,34 +1,34 @@
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, delay, map, of } from 'rxjs';
+import { Observable, tap } from 'rxjs';
+import { API_URL } from '../config';
 import { Message } from './message';
-import { extractTasks, fakeReply } from './fake-ai';
-import { TodoService } from '../todo-list/todo.service';
 import { TodoItem } from '../todo-list/todo.model';
+import { TodoService } from '../todo-list/todo.service';
 
 export interface ChatResponse {
+  userMessage: string;
   reply: string;
   newTodos: TodoItem[];
 }
 
 @Injectable({ providedIn: 'root' })
 export class ChatService {
+  private http = inject(HttpClient);
   private todos = inject(TodoService);
 
-  /**
-   * FAKE for now. Later this becomes:
-   *   return this.http.post<ChatResponse>(`${API_URL}/chat`, { message, history });
-   */
-  send(message: string, history: Message[]): Observable<ChatResponse> {
-    return of(message).pipe(
-      delay(800),
-      map(text => {
-        const tasks = extractTasks(text);
-        const newTodos = tasks
-          .map(t => this.todos.add(t))
-          .filter((t): t is TodoItem => t !== null);
+  /** Spring cleans the message, remembers the history and creates the tasks. */
+  send(message: string): Observable<ChatResponse> {
+    return this.http
+      .post<ChatResponse>(`${API_URL}/chat`, { message })
+      .pipe(tap(res => this.todos.append(res.newTodos)));
+  }
 
-        return { reply: fakeReply(text, tasks), newTodos };
-      })
-    );
+  history(): Observable<Message[]> {
+    return this.http.get<Message[]>(`${API_URL}/chat/history`);
+  }
+
+  clear(): Observable<void> {
+    return this.http.delete<void>(`${API_URL}/chat/history`);
   }
 }
